@@ -98,3 +98,12 @@ main{padding-top:15px}
 .between h2{font-size:1.02em}
 .grid{gap:14px}
 }
+.hero h1{font-size:1.65em;letter-spacing:-.6px;line-height:1.22;text-wrap:balance}
+@media(max-width:850px){
+.hero{padding:14px 18px clamp(78px,22vw,136px)}
+.hero h1{font-size:1.1em;margin-top:3px;letter-spacing:-.3px}
+.hero span,.welcome span{font-size:.74em;letter-spacing:1.6px}
+.welcome h1{font-size:1.28em;letter-spacing:-.6px;line-height:1.2}
+.login form{font-size:.94em}
+.login form h2{font-size:1.2em}
+}

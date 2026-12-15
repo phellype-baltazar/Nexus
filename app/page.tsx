@@ -7,6 +7,12 @@ const date=(d:string)=>new Date(d+'T12:00:00Z')
 const fmt=(d:string)=>date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'})
 const nights=(a:string,b:string)=>(Date.parse(b)-Date.parse(a))/86400000
 const iso=(d:Date)=>d.toISOString().slice(0,10)
+function greeting(login:string){
+ if(login.includes('@'))return 'Olá!'
+ const first=login.trim().split(/[\s@._+\-]+/u)[0]
+ if(!/^\p{L}[\p{L}\p{M}']{1,13}$/u.test(first))return 'Olá!'
+ return 'Olá, '+first[0].toLocaleUpperCase('pt-BR')+first.slice(1).toLocaleLowerCase('pt-BR')+'!'
+}
 export default function App(){
 const [data,set]=useState<Data|null>(null),[busy,B]=useState(false),[err,E]=useState(''),[reg,R]=useState(false),[show,S]=useState(false),[month,M]=useState(''),[mine,T]=useState(false),[a,A]=useState(''),[b,D]=useState(''),[p,P]=useState(1),[modal,H]=useState(''),[item,I]=useState<Stay>(),[large,L]=useState(false)
 const dialog=useRef<HTMLDialogElement>(null),version=useRef(0)
@@ -58,7 +64,7 @@ return <div className={large?'large':''}>
 <button disabled={busy} className="primary">{busy?'Aguarde…':reg?'Criar conta e entrar':'Entrar'}</button>
 <div className="switch">{reg?'Já tem uma conta?':'Primeira vez aqui?'}<button type="button" disabled={busy} onClick={()=>{E('');R(!reg);S(false)}}>{reg?'Entrar':'Criar minha conta'}</button></div>
 </form></main>:
-<main><section className="hero"><div><span>CASA DA PRAIA</span><h1>Olá, {data.name.split(' ')[0]}!</h1><p>Vamos escolher suas datas?</p></div></section>
+<main><section className="hero"><div><span>CASA DA PRAIA</span><h1>{greeting(data.name)}</h1><p>Vamos escolher suas datas?</p></div></section>
 <div className="tabs"><button className={!mine?'on':''} onClick={()=>{T(false);reset()}}><CalendarDays/> Agenda</button><button className={mine?'on':''} onClick={()=>{T(true);reset()}}><CalendarCheck/> Minhas reservas</button></div>
 {!mine&&<div className="grid"><section className="card cal">
 <div className="between"><button aria-label="Mês anterior" disabled={month<=today.slice(0,7)} onClick={()=>M(day(1,-1).slice(0,7))}><ChevronLeft/></button><h2>{first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h2><button aria-label="Próximo mês" onClick={()=>M(day(1,1).slice(0,7))}><ChevronRight/></button></div>
