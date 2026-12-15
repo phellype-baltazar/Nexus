@@ -7,3 +7,4 @@ Next.js e Supabase. Use npm install e npm run dev. Em produção, o projeto Verc
 O banco Project Management já recebeu a migração. Para outro banco com pgcrypto em extensions, substitua SECRET_HASH em schema.sql pelo SHA-256 hexadecimal de PRAIA_SECRET antes de aplicar uma única vez.
 
 O cadastro é aberto. Os usuários autenticados podem consultar a agenda, reservar noites e cancelar as próprias reservas futuras. Entrada às 14h e saída às 12h. O banco impede sobreposição usando uma restrição de exclusão. O compartilhamento pelo WhatsApp depende da confirmação no aparelho.
+Para uma instalação nova, aplicar bate-volta.sql após schema.sql. Os atalhos de visita podem ser ajustados antes de confirmar.
