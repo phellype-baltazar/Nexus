@@ -16,7 +16,11 @@ function greeting(login:string){
 export default function App(){
 const [data,set]=useState<Data|null>(null),[busy,B]=useState(false),[err,E]=useState(''),[reg,R]=useState(false),[show,S]=useState(false),[month,M]=useState(''),[mine,T]=useState(false),[a,A]=useState(''),[b,D]=useState(''),[p,P]=useState(1),[modal,H]=useState(''),[item,I]=useState<Stay>(),[large,L]=useState(false)
 const whole=!!a&&a===b
-const start=whole?'00:00':'14:00',end=whole?'24:00':'12:00'
+const [start,setStart]=useState('00:00'),[end,setEnd]=useState('24:00')
+const [edited,setEdited]=useState(false)
+const allDay=whole&&start==='00:00'&&end==='24:00'
+const invalid=whole&&end<=start
+const times=Array.from({length:49},(_,i)=>String(Math.floor(i/2)).padStart(2,'0')+(i%2?':30':':00'))
 const dialog=useRef<HTMLDialogElement>(null),version=useRef(0)
 function reset(){A('');D('');P(1);E('');H('')}
 async function send(op:string,extra:object={},quiet=false){
@@ -44,21 +48,21 @@ function day(i:number,offset=0){return iso(new Date(Date.UTC(first.getUTCFullYea
 function hours(s:Stay,d:string){return (s.a<d?'00:00':s.start)+' às '+(s.b>d?'24:00':s.end)}
 function occupied(d:string){return live.filter(s=>s.a<=d&&s.b>=d)}
 function overlap(x:string,y:string){return live.find(s=>s.a+s.start<y&&s.b+s.end>x)}
-const clash=a&&b?overlap(a+start,b+end):undefined
-function period(s:Stay){return s.a===s.b&&s.start==='00:00'&&s.end==='24:00'?fmt(s.a)+' · Dia inteiro':s.a===s.b?'Bate e volta · '+fmt(s.a)+' das '+s.start+' às '+s.end:fmt(s.a)+' às 14h até '+fmt(s.b)+' às 12h'}
+const clash=a&&b&&!invalid?overlap(a+start,b+end):undefined
+function period(s:Stay){
+ return s.a===s.b?fmt(s.a)+' · '+(s.start==='00:00'&&s.end==='24:00'?'Dia inteiro · ':'')+s.start+' às '+s.end:fmt(s.a)+' às '+s.start+' até '+fmt(s.b)+' às '+s.end
+}
 function pick(d:string){
- E('')
  if(busy)return
- if(a&&(!b||whole)&&d>a){
-   const conflict=overlap(a+'14:00',d+'12:00')
-   if(conflict){D('');E('O período coincide com a reserva de '+conflict.name+'. Escolha outra saída.');return}
-   D(d);return
+ E('')
+ if(a&&whole&&d>a){
+   if(!edited)setStart('14:00')
+   setEnd('12:00');D(d);return
  }
- const taken=overlap(d+'00:00',d+'24:00')
- if(taken){
-   if(overlap(d+'14:00',iso(new Date(date(d).getTime()+86400000))+'12:00')){I(taken);H('info');return}
-   A(d);D('');return
- }
+ if(a===d&&whole)return
+ const full=occupied(d).find(x=>(x.a<d||x.start==='00:00')&&(x.b>d||x.end==='24:00'))
+ if(full){I(full);H('info');return}
+ setStart('00:00');setEnd('24:00');setEdited(false)
  A(d);D(d)
 }
 function details(x:Stay){return <><strong>{x.name}</strong><p>{period(x)}</p><p>{x.a!==x.b&&nights(x.a,x.b)+' noite(s) · '}{x.p} pessoa(s)</p></>}
@@ -79,16 +83,21 @@ return <div className={large?'large':''}>
 <div className="tabs"><button className={!mine?'on':''} onClick={()=>{T(false);reset()}}><CalendarDays/> Agenda</button><button className={mine?'on':''} onClick={()=>{T(true);reset()}}><CalendarCheck/> Minhas reservas</button></div>
 {!mine&&<div className="grid"><section className="card cal">
 <div className="between"><button aria-label="Mês anterior" disabled={month<=today.slice(0,7)} onClick={()=>M(day(1,-1).slice(0,7))}><ChevronLeft/></button><h2>{first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h2><button aria-label="Próximo mês" onClick={()=>M(day(1,1).slice(0,7))}><ChevronRight/></button></div>
-<p aria-live="polite">{!a?'Toque no dia que deseja reservar.':whole?'Dia inteiro selecionado. Para dormir na casa, toque no dia da saída.':!b?'Disponível para entrada às 14h. Toque no dia da saída.':'Confira as datas abaixo.'}</p>
+<p aria-live="polite">{!a?'Toque no dia que deseja reservar.':whole?'Confira os horários abaixo ou toque na data de saída para ficar mais dias.':'Confira as datas e os horários abaixo.'}</p>
 <div className="days">{'Dom Seg Ter Qua Qui Sex Sáb'.split(' ').map(w=><strong key={w}>{w}</strong>)}{Array.from({length:first.getUTCDay()},(_,i)=><div key={'d'+i}/>)}{Array.from({length:date(day(0,1)).getUTCDate()},(_,i)=>{
 const d=day(i+1),slots=occupied(d),s=slots[0],partial=s&&!slots.some(x=>(x.a<d||x.start==='00:00')&&(x.b>d||x.end==='24:00')),sel=d===a||d===b||a&&d>a&&d<b
 return <button key={d} aria-pressed={!!sel} disabled={busy||d<today} aria-label={fmt(d)+(s?', ocupado das '+slots.map(x=>hours(x,d)).join(', '):', livre')} className={sel?'sel':partial?'part':s?s.mine?'own':'taken':d===today?'today':''} onClick={()=>pick(d)}>{i+1}{s&&<small>{partial?'◷':s.mine?'★':'×'}</small>}</button>})}</div>
 <div className="legend"><small>□ Livre</small><small className="part">◷ Parcial</small><small className="taken">× Reservado</small><small className="own">★ Meu</small></div>{!modal&&alert}</section>
-<section className="card book"><h2>{whole?'Dia inteiro':a?'Com pernoite':'Nova reserva'}</h2>
-{whole?<p><strong>{fmt(a)}</strong></p>:a?<><p>Entrada às 14h<br/><strong>{fmt(a)}</strong></p><p>Saída às 12h<br/><strong>{b?fmt(b):'Selecione a saída'}</strong></p></>:<p>Escolha um dia no calendário.</p>}
-{clash&&<p role="alert">Esse horário coincide com uma reserva. Escolha outro período.</p>}
+<section className="card book"><h2>{allDay?'Dia inteiro':whole?'Bate e volta':a?'Com pernoite':'Nova reserva'}</h2>
+{a&&b?<><label className="hour"><span>Hora de entrada<small>{fmt(a)}</small></span>
+<select disabled={busy} value={start} onChange={e=>{setEdited(true);setStart(e.target.value);E('')}}>{times.slice(0,-1).map(t=><option key={t}>{t}</option>)}</select></label>
+<label className="hour"><span>Hora de saída<small>{fmt(b)}</small></span>
+<select disabled={busy} value={end} onChange={e=>{setEnd(e.target.value);E('')}}>{times.slice(1).map(t=><option key={t}>{t}</option>)}</select></label>
+{end==='24:00'&&<small className="midnight">24:00 é a meia-noite no fim do dia.</small>}
+{invalid&&<p role="alert">A saída precisa ser depois da entrada.</p>}
+{clash&&<p role="alert">Já existe uma reserva de {period(clash)}. Ajuste os horários ou as datas.</p>}</>:<p>Escolha um dia no calendário.</p>}
 <div className="between">Pessoas <button aria-label="Menos pessoas" disabled={p===1} onClick={()=>P(p-1)}><Minus/></button><b>{p}</b><button aria-label="Mais pessoas" disabled={p===99} onClick={()=>P(p+1)}><Plus/></button></div>
-<button className="primary" disabled={!b||busy||!!clash} onClick={()=>send('book',{a,b,p,start,end})}>{busy?'Aguarde…':'Confirmar reserva'}</button>{a&&<button className="clear" disabled={busy} onClick={reset}>Limpar datas</button>}</section></div>}
+<button className="primary" disabled={!b||busy||invalid||!!clash} onClick={()=>send('book',{a,b,p,start,end})}>{busy?'Aguarde…':'Confirmar reserva'}</button>{a&&<button className="clear" disabled={busy} onClick={reset}>Limpar datas</button>}</section></div>}
 <section className="card list"><h2>{mine?'Minhas reservas':'Próximas estadias'}</h2>{mine&&!modal&&alert}
 {(mine?rows.filter(s=>s.mine):live).map(s=><button key={s.id} onClick={()=>{I(s);H('info')}}><b>{s.name}</b> {period(s)} {s.cancelled?' · Cancelada':s.b<today?' · Encerrada':''}</button>)}
 {!(mine?rows.some(s=>s.mine):live.length)&&<p>{mine?'Você ainda não fez uma reserva.':'A casa está livre. Nenhuma reserva futura.'}</p>}</section>
