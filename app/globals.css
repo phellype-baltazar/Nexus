@@ -1,0 +1,100 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f8f8;color:#153d50;font:19px/1.48 system-ui,sans-serif;--green:#006f68;--line:#d2e2e3}
+.large{font-size:23px}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;background:none;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:650;min-width:46px;min-height:48px;border-radius:12px;text-decoration:none}
+button:hover:not(:disabled){background:#deefed}
+button:disabled{opacity:.43;cursor:default}
+:focus-visible{outline:3px solid #c86809;outline-offset:2px}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main{max-width:1120px;width:94%;margin:auto}
+nav,.brand,.between,.legend,.tabs,.switch,.field{display:flex;align-items:center;gap:12px}
+nav{min-height:82px}
+.brand{font-size:1.3em;font-weight:800;letter-spacing:-1px;margin-right:auto}
+.font,.between button{border:1px solid var(--line);color:var(--green)}
+main{padding:32px 0 60px}
+.login{display:grid;grid-template-columns:1.12fr 1fr;max-width:1030px;align-items:stretch;margin:clamp(0px,7vh,90px) auto 0;box-shadow:0 14px 50px #17455812;border-radius:28px;overflow:hidden;padding:0;background:white}
+.welcome,.hero{background:#e2f5f4;position:relative;overflow:hidden}
+.welcome{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#e2f5f4 45%,#bde9ed 80%)}
+.welcome img{width:137%;align-self:end;display:block;mask-image:linear-gradient(transparent,black 28%)}
+.welcome>div{padding:56px 40px 20px}
+.welcome p,.hero p{max-width:360px;margin:14px 0 0}
+span{color:var(--green);font-weight:800;letter-spacing:2px;font-size:.79em}
+h1,h2,p{overflow-wrap:anywhere}
+h1{font-size:2.65em;line-height:1.09;letter-spacing:-1.8px;margin:14px 0 0}
+h2{font-size:1.34em;line-height:1.25;margin:0 0 20px;letter-spacing:-.5px}
+.card,dialog{background:white;border-radius:22px;border:1px solid var(--line);padding:28px;box-shadow:0 4px 16px #153d5006}
+.login form{padding:46px 40px 34px;border:0}
+form h2{font-size:1.55em;margin-bottom:26px}
+label{display:block;margin:18px 0 7px;font-weight:650}
+.field{border:1.5px solid #98b1b7;border-radius:12px;padding:0 10px 0 15px;color:#506b75;gap:8px}
+.field:focus-within{outline:2px solid var(--green)}
+input{min-width:0;width:100%;height:58px;outline:none!important;border:0;background:transparent;color:#14374a}
+.primary{background:var(--green);color:white;width:100%;min-height:62px;margin-top:26px;padding:10px}
+.primary:hover:not(:disabled){background:#085752}
+.switch{justify-content:center;margin-top:22px;gap:3px;flex-wrap:wrap;font-size:.94em}
+.switch button,.clear{color:var(--green);text-decoration:underline}
+.hero{border-radius:22px;background:#e2f5f4 url(/costa.svg) right bottom/auto 100% no-repeat;padding:28px 36px}
+.hero h1{font-size:1.95em;margin-top:6px;max-width:55%}
+.hero p{margin:6px 0 0}
+.tabs{margin:20px 0}
+.tabs button{min-height:56px;padding:0 20px}
+.on{background:#d4eeeb;color:#005f59}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:22px;align-items:start}
+.between,.legend{justify-content:space-between}
+.between h2{margin:0;text-transform:capitalize;text-align:center;font-size:1.18em}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.days strong{font-size:.83em;padding-bottom:6px}
+.days button{min-width:0;position:relative;background:#edf6f5;color:#125853;min-height:56px}
+.days button:disabled{background:#eee;color:#456}
+.days button small{position:absolute;right:3px;top:0;font-size:14px}
+.days .today{border:2px solid var(--green)}
+.taken,.days .taken,[role=alert]{color:#942e24;background:#ffe6df}
+.own,.days .own{color:#124c82;background:#dbeaff}
+.days .sel,.days .sel:hover:not(:disabled){background:var(--green);color:white}
+.legend{margin-top:18px;gap:4px;flex-wrap:wrap}
+.legend small,[role=alert]{border-radius:8px;padding:6px}
+.book p{border-bottom:1px solid var(--line);padding-bottom:18px}
+.clear{margin:10px auto 0}
+.list{margin-top:22px}
+.list button{display:flex;flex-wrap:wrap;justify-content:start;width:100%;border-top:1px solid var(--line);border-radius:0;padding:14px 0;font-weight:400;text-align:left;overflow-wrap:anywhere}
+.list p{margin-bottom:0}
+dialog{color:inherit;width:min(450px,95%)}
+dialog::backdrop{background:#0b304c80}
+.close{float:right;margin:-10px -10px 0 0}
+.red{color:#a32826}
+button.danger{background:#a32826}
+@media(max-width:850px){
+.login,.grid{grid-template-columns:1fr}
+.login{max-width:520px;margin-top:16px}
+.welcome>div{padding:22px 24px 0}
+.welcome h1{font-size:1.7em;margin:5px 0}
+.welcome br{display:none}
+.welcome br:after{content:' '}
+.welcome p{display:none}
+.welcome img{width:100%;margin-top:-6px}
+.login form{padding:22px}
+form h2{font-size:1.28em;margin-bottom:12px}
+nav{min-height:67px;gap:6px}
+.brand{font-size:1.05em;gap:4px}
+.brand img{width:36px}
+nav button{font-size:.88em}
+main{padding-top:15px}
+.hero{padding:16px 18px 86px;background-size:100% auto}
+.hero h1{font-size:1.45em;max-width:100%;margin:0}
+.hero p{display:none}
+.hero>div{position:relative;z-index:1}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(#e2f5f4 38%,transparent 69%)}
+.tabs{gap:4px;margin:12px 0}
+.tabs button{padding:0 6px;font-size:.9em;flex:auto;gap:5px}
+.card{padding:18px}
+.cal{padding:14px 7px}
+.cal p{margin:14px 4px;font-size:.94em}
+.days{gap:3px}
+.days button{min-height:48px;padding:0;font-size:1em}
+.days strong{font-size:.74em}
+.days button small{font-size:12px;right:1px;top:-2px}
+.legend small{font-size:.78em;padding:3px}
+.between h2{font-size:1.02em}
+.grid{gap:14px}
+}

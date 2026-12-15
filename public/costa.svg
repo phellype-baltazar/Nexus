@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 230">
+<defs>
+<linearGradient id="fog"><stop stop-color="#e2f5f4"/><stop offset=".38" stop-color="#e2f5f4" stop-opacity="0"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#36b8ba"/><stop offset="1" stop-color="#a2e4d8"/></linearGradient>
+<g id="palm"><path d="M3 3Q29 62 14 147H-2Q21 70 0 0" fill="#715343"/><path fill="#12665c" d="M0 0Q-50-50-92 7Q-52-7-41-3L-26-10L-33-3L0 0Q-65 1-61 60L-37 31L-36 22L-34 28L0 0Q-17 28 2 64L8 45L4 39L9 40Q14 21 0 0Q49 10 68 44Q66-6 0 0Q41-22 78-7Q43-51 0 0Q12-42 40-51Q-7-54 0 0Q-14-56-61-37Q-27-32 0 0"/></g>
+<g id="bush" fill="#17796a"><circle r="26"/><circle cx="28" cy="6" r="24"/><circle cx="-30" cy="8" r="19"/></g>
+</defs>
+<path fill="#bde9ed" d="M0 0H800V230H0Z"/><circle cx="358" cy="86" r="50" fill="#ffce61"/>
+<path fill="white" opacity=".8" d="M105 72q10-13 29-11a25 25 0 0 1 45-6q18-2 25 17M410 41q8-11 24-9a20 20 0 0 1 35-2q19-4 28 11"/>
+<path fill="#79c1c2" d="M0 150V78Q105 62 150 96T280 130L380 125Q445 110 497 69T640 90V150"/>
+<path fill="#389596" d="M350 133Q441 118 494 92T620 83V140"/>
+<path fill="url(#water)" d="M0 129H800V230H0Z"/>
+<path fill="#fff" d="M280 155h54l-46 2m54 22h-90l57 3m20-44h80l-60 3M124 215l152-6-25 4" />
+<path fill="#ffe2a5" stroke="#fff9e5" stroke-width="6" d="M804 139Q245 154 418 202Q496 222 292 239H820Z"/>
+<use href="#palm" transform="translate(508 77) scale(.6)"/><use href="#bush" x="510" y="145"/>
+<path fill="#fffbdf" d="M532 95l52-43 108 40v71H532Z"/><path fill="#e6b67f" d="M584 60l51 39v64h67V98Z"/>
+<path fill="#d96843" d="M514 104l66-60h91l52 60h-94l-48-43-48 43Z"/><path fill="#af4937" d="M581 44l55 60h-13l-42-40-46 40h-21Z"/>
+<path fill="#116c70" d="M573 113h24v50h-24zm-33-1h21v26h-21zm68 0h13v26h-13zm45 1h29v23h-29z"/><circle cx="582" cy="88" r="8" fill="#166266"/>
+<path stroke="#fffbe7" stroke-width="5" d="M526 145h176M534 140v24m14-19v19m13-19v19m45-19v19m13-19v19m14-19v19m14-19v19m14-19v19m14-19v19"/>
+<use href="#palm" transform="translate(733 41) rotate(10) scale(.95)"/><use href="#bush" x="727" y="164"/><use href="#bush" x="790" y="153"/><use href="#bush" transform="translate(510 163) scale(.55)"/>
+<path fill="#efbf7a" d="M584 165q-83 23 50 65h97q-162-34-133-65"/>
+<path fill="none" stroke="#245564" stroke-width="3" stroke-linecap="round" d="M214 48q10-2 16 7 3-10 15-12m14 24q8-2 12 5 4-8 12-9"/>
+<path fill="url(#fog)" d="M0 0h800v230H0Z"/></svg>

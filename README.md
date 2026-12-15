@@ -1,16 +1,9 @@
-# Nexus v0.3
+# Nossa Praia
 
-Plataforma SaaS mobile-first para gestão contextual de organizações, grupos, programas, projetos e atividades.
+Aplicativo independente na branch nossa-praia. Não mesclar na main do Nexus.
 
-## v0.3 — Contextual Portfolio Management
-- criação integrada Grupo → Programa → Projeto → Atividades
-- páginas contextuais para Grupo, Programa e Projeto
-- atividades com início/fim, responsável, prioridade, status e esforço
-- KPIs, riscos e financeiro por Empresa, Grupo, Programa ou Projeto
-- visão direta ou consolidada abaixo
-- roadmap, objetivos estratégicos, capacidade e priorização de portfólio
-- status reports e arquivamento preservando histórico
-- autenticação Supabase com RLS como camada de autorização
+Next.js e Supabase. Use npm install e npm run dev. Em produção, o projeto Vercel nossa-praia-baltazar recebe os arquivos diretamente, sem sincronização automática com a main. Configure PRAIA_SECRET, SUPABASE_URL e SUPABASE_KEY (publicável) no servidor. Nunca envie credenciais ao Git.
 
-## Segurança
-Nunca use `service_role` no frontend. O cliente usa somente URL pública e publishable key.
+O banco Project Management já recebeu a migração. Para outro banco com pgcrypto em extensions, substitua SECRET_HASH em schema.sql pelo SHA-256 hexadecimal de PRAIA_SECRET antes de aplicar uma única vez.
+
+O cadastro é aberto. Os usuários autenticados podem consultar a agenda, reservar noites e cancelar as próprias reservas futuras. Entrada às 14h e saída às 12h. O banco impede sobreposição usando uma restrição de exclusão. O compartilhamento pelo WhatsApp depende da confirmação no aparelho.
