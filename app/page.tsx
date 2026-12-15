@@ -15,8 +15,8 @@ function greeting(login:string){
 }
 export default function App(){
 const [data,set]=useState<Data|null>(null),[busy,B]=useState(false),[err,E]=useState(''),[reg,R]=useState(false),[show,S]=useState(false),[month,M]=useState(''),[mine,T]=useState(false),[a,A]=useState(''),[b,D]=useState(''),[p,P]=useState(1),[modal,H]=useState(''),[item,I]=useState<Stay>(),[large,L]=useState(false)
-const [visit,V]=useState(false),[from,F]=useState('13:00'),[until,U]=useState('18:00')
-const start=visit?from:'14:00',end=visit?until:'12:00'
+const whole=!!a&&a===b
+const start=whole?'00:00':'14:00',end=whole?'24:00':'12:00'
 const dialog=useRef<HTMLDialogElement>(null),version=useRef(0)
 function reset(){A('');D('');P(1);E('');H('')}
 async function send(op:string,extra:object={},quiet=false){
@@ -44,20 +44,22 @@ function day(i:number,offset=0){return iso(new Date(Date.UTC(first.getUTCFullYea
 function hours(s:Stay,d:string){return (s.a<d?'00:00':s.start)+' às '+(s.b>d?'24:00':s.end)}
 function occupied(d:string){return live.filter(s=>s.a<=d&&s.b>=d)}
 function overlap(x:string,y:string){return live.find(s=>s.a+s.start<y&&s.b+s.end>x)}
-const invalid=visit&&(!from||!until||from>=until)
-const clash=a&&b&&!invalid?overlap(a+start,b+end):undefined
-function period(s:Stay){return s.a===s.b?'Bate e volta · '+fmt(s.a)+' das '+s.start+' às '+s.end:fmt(s.a)+' às 14h até '+fmt(s.b)+' às 12h'}
+const clash=a&&b?overlap(a+start,b+end):undefined
+function period(s:Stay){return s.a===s.b&&s.start==='00:00'&&s.end==='24:00'?fmt(s.a)+' · Dia inteiro':s.a===s.b?'Bate e volta · '+fmt(s.a)+' das '+s.start+' às '+s.end:fmt(s.a)+' às 14h até '+fmt(s.b)+' às 12h'}
 function pick(d:string){
  E('')
- if(visit||a===d&&!b){V(true);A(d);D(d);return}
- const taken=overlap(d+'14:00',iso(new Date(date(d).getTime()+86400000))+'12:00')
- if(a&&!b&&d>a){
- const conflict=overlap(a+start,d+end)
- if(conflict){E('Esse período coincide com a reserva de '+conflict.name+'. Escolha outra data de saída.');return}
- D(d);return
+ if(busy)return
+ if(a&&(!b||whole)&&d>a){
+   const conflict=overlap(a+'14:00',d+'12:00')
+   if(conflict){D('');E('O período coincide com a reserva de '+conflict.name+'. Escolha outra saída.');return}
+   D(d);return
  }
- if(taken){I(taken);H('info');return}
- A(d===a&&!b?'':d);D('')
+ const taken=overlap(d+'00:00',d+'24:00')
+ if(taken){
+   if(overlap(d+'14:00',iso(new Date(date(d).getTime()+86400000))+'12:00')){I(taken);H('info');return}
+   A(d);D('');return
+ }
+ A(d);D(d)
 }
 function details(x:Stay){return <><strong>{x.name}</strong><p>{period(x)}</p><p>{x.a!==x.b&&nights(x.a,x.b)+' noite(s) · '}{x.p} pessoa(s)</p></>}
 const alert=err&&<p role="alert">{err}</p>
@@ -77,24 +79,19 @@ return <div className={large?'large':''}>
 <div className="tabs"><button className={!mine?'on':''} onClick={()=>{T(false);reset()}}><CalendarDays/> Agenda</button><button className={mine?'on':''} onClick={()=>{T(true);reset()}}><CalendarCheck/> Minhas reservas</button></div>
 {!mine&&<div className="grid"><section className="card cal">
 <div className="between"><button aria-label="Mês anterior" disabled={month<=today.slice(0,7)} onClick={()=>M(day(1,-1).slice(0,7))}><ChevronLeft/></button><h2>{first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h2><button aria-label="Próximo mês" onClick={()=>M(day(1,1).slice(0,7))}><ChevronRight/></button></div>
-<div className="modes"><button aria-pressed={!visit} onClick={()=>{V(false);reset()}}>Com pernoite</button><button aria-pressed={visit} onClick={()=>{V(true);reset();F('13:00');U('18:00')}}>Bate e volta</button></div>
-<p aria-live="polite">{visit?(a?'Confira os horários abaixo.':'Toque no dia da visita.'):!a?'Toque no dia da entrada.':!b?'Agora toque no dia da saída.':'Confira as datas da reserva.'}</p>
+<p aria-live="polite">{!a?'Toque no dia que deseja reservar.':whole?'Dia inteiro selecionado. Para dormir na casa, toque no dia da saída.':!b?'Disponível para entrada às 14h. Toque no dia da saída.':'Confira as datas abaixo.'}</p>
 <div className="days">{'Dom Seg Ter Qua Qui Sex Sáb'.split(' ').map(w=><strong key={w}>{w}</strong>)}{Array.from({length:first.getUTCDay()},(_,i)=><div key={'d'+i}/>)}{Array.from({length:date(day(0,1)).getUTCDate()},(_,i)=>{
-const d=day(i+1),slots=occupied(d),s=slots[0],partial=s&&!(s.a<d&&s.b>d),sel=d===a||d===b||a&&d>a&&d<b
-return <button key={d} disabled={d<today} aria-label={fmt(d)+(s?', ocupado das '+slots.map(x=>hours(x,d)).join(', '):', livre')} className={sel?'sel':partial?'part':s?s.mine?'own':'taken':d===today?'today':''} onClick={()=>pick(d)}>{i+1}{s&&<small>{partial?'◷':s.mine?'★':'×'}</small>}</button>})}</div>
+const d=day(i+1),slots=occupied(d),s=slots[0],partial=s&&!slots.some(x=>(x.a<d||x.start==='00:00')&&(x.b>d||x.end==='24:00')),sel=d===a||d===b||a&&d>a&&d<b
+return <button key={d} aria-pressed={!!sel} disabled={busy||d<today} aria-label={fmt(d)+(s?', ocupado das '+slots.map(x=>hours(x,d)).join(', '):', livre')} className={sel?'sel':partial?'part':s?s.mine?'own':'taken':d===today?'today':''} onClick={()=>pick(d)}>{i+1}{s&&<small>{partial?'◷':s.mine?'★':'×'}</small>}</button>})}</div>
 <div className="legend"><small>□ Livre</small><small className="part">◷ Parcial</small><small className="taken">× Reservado</small><small className="own">★ Meu</small></div>{!modal&&alert}</section>
-<section className="card book"><h2>{visit?'Bate e volta':'Nova reserva'}</h2>
-{visit?<><strong>{a?fmt(a):'Escolha um dia no calendário'}</strong>
-{a&&occupied(a).length>0&&<div className="slots">Horários ocupados{occupied(a).map(x=><button key={x.id} onClick={()=>{I(x);H('info')}}>{hours(x,a)} · {x.name}</button>)}</div>}
-<div className="modes presets">{[['Manhã','08:00','12:00'],['Tarde','13:00','18:00'],['Dia todo','08:00','18:00']].map(([label,l,r])=><button key={label} aria-pressed={from===l&&until===r} onClick={()=>{F(l);U(r)}}>{label}</button>)}</div>
-<div className="times"><label>Entrada<input type="time" value={from} onChange={e=>F(e.target.value)}/></label><label>Saída<input type="time" value={until} onChange={e=>U(e.target.value)}/></label></div>
-{invalid&&<p role="alert">Escolha uma saída depois da entrada.</p>}</>:<><p>Entrada às 14h<br/><strong>{a?fmt(a):'Selecione a entrada'}</strong></p><p>Saída às 12h<br/><strong>{b?fmt(b):'Selecione a saída'}</strong></p></>}
+<section className="card book"><h2>{whole?'Dia inteiro':a?'Com pernoite':'Nova reserva'}</h2>
+{whole?<p><strong>{fmt(a)}</strong></p>:a?<><p>Entrada às 14h<br/><strong>{fmt(a)}</strong></p><p>Saída às 12h<br/><strong>{b?fmt(b):'Selecione a saída'}</strong></p></>:<p>Escolha um dia no calendário.</p>}
 {clash&&<p role="alert">Esse horário coincide com uma reserva. Escolha outro período.</p>}
 <div className="between">Pessoas <button aria-label="Menos pessoas" disabled={p===1} onClick={()=>P(p-1)}><Minus/></button><b>{p}</b><button aria-label="Mais pessoas" disabled={p===99} onClick={()=>P(p+1)}><Plus/></button></div>
-<button className="primary" disabled={!b||invalid||!!clash} onClick={()=>H('confirm')}>Revisar reserva</button>{a&&<button className="clear" onClick={reset}>Limpar datas</button>}</section></div>}
+<button className="primary" disabled={!b||busy||!!clash} onClick={()=>send('book',{a,b,p,start,end})}>{busy?'Aguarde…':'Confirmar reserva'}</button>{a&&<button className="clear" disabled={busy} onClick={reset}>Limpar datas</button>}</section></div>}
 <section className="card list"><h2>{mine?'Minhas reservas':'Próximas estadias'}</h2>{mine&&!modal&&alert}
 {(mine?rows.filter(s=>s.mine):live).map(s=><button key={s.id} onClick={()=>{I(s);H('info')}}><b>{s.name}</b> {period(s)} {s.cancelled?' · Cancelada':s.b<today?' · Encerrada':''}</button>)}
 {!(mine?rows.some(s=>s.mine):live.length)&&<p>{mine?'Você ainda não fez uma reserva.':'A casa está livre. Nenhuma reserva futura.'}</p>}</section>
 <dialog ref={dialog} onCancel={e=>{e.preventDefault();if(!busy)H('')}}><button className="close" disabled={busy} aria-label="Fechar" onClick={()=>H('')}><X/></button>
-{modal==='confirm'?<><h2>Confira a reserva</h2>{details({name:data.name,a,b,p,start,end} as Stay)}<button className="primary" disabled={busy} onClick={()=>send('book',{a,b,p,start,end})}>Confirmar reserva</button><button className="clear" disabled={busy} onClick={()=>H('')}>Voltar e corrigir</button></>:modal==='removed'?<><h2>Reserva cancelada</h2><p>As datas estão livres novamente.</p></>:item&&<>{modal==='done'&&<CheckCircle2 size={44}/>}<h2>{modal==='cancel'?'Cancelar reserva?':modal==='done'?'Reserva confirmada!':item.cancelled?'Reserva cancelada':'Detalhes da reserva'}</h2>{details(item)}
+{modal==='removed'?<><h2>Reserva cancelada</h2><p>As datas estão livres novamente.</p></>:item&&<>{modal==='done'&&<CheckCircle2 size={44}/>}<h2>{modal==='cancel'?'Cancelar reserva?':modal==='done'?'Reserva confirmada!':item.cancelled?'Reserva cancelada':'Detalhes da reserva'}</h2>{details(item)}
 {modal==='cancel'?<><button disabled={busy} className="primary danger" onClick={()=>send('cancel',{id:item.id})}>Sim, cancelar reserva</button><button className="clear" disabled={busy} onClick={()=>H('')}>Manter reserva</button></>:item.mine&&!item.cancelled&&item.a>=today&&<><a className="primary" target="_blank" rel="noopener noreferrer" href={'https://wa.me/?text='+encodeURIComponent('🏖️ Nossa Praia • Reserva de '+item.name+'\n'+period(item)+'\n'+item.p+' pessoa(s)\n'+location.origin)}><Share2/> Enviar pelo WhatsApp</a><button className="clear red" onClick={()=>H('cancel')}>Cancelar reserva</button></>}</>}{alert}</dialog></main>}</div>}
